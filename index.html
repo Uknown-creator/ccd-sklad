@@ -3,17 +3,103 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Вещник — хранение личных вещей в понятных боксах рядом с домом"><title>Вещник — место для того, что пока не нужно</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
+<link rel="stylesheet" href="warehouses.css">
+<script src="warehouses.js" defer></script>
 </head>
 <body>
-<header class="site-header container"><a class="brand" href="#top"><img class="brand-logo" src="assets/logo.svg" alt=""><span>вещник</span></a><nav><a href="#calculator">Рассчитать</a><a href="#how-it-works">Как это работает</a><a href="#faq">Вопросы</a></nav><a class="header-cta" href="#calculator">Подобрать бокс <span>↗</span></a></header>
+<header class="site-header container"><a class="brand" href="#top"><img class="brand-logo" src="assets/logo.svg" alt=""><span>вещник</span></a><nav><a href="#warehouses">Склады</a><a href="#calculator">Рассчитать</a><a href="#how-it-works">Как это работает</a><a href="#faq">Вопросы</a></nav><a class="header-cta" href="#warehouses">Выбрать склад</a></header>
 <main id="top">
-<section class="hero container"><div class="hero-copy"><div class="eyebrow">Личное хранение рядом с вами</div><h1>Место для того,<br><em>что пока не нужно</em></h1><p class="hero-text">Сухие охраняемые боксы для вещей, которым тесно дома Выберите размер, забронируйте и освободите пространство</p><div class="hero-actions"><a class="button primary" href="#calculator">Рассчитать стоимость <span>↗</span></a><a class="text-link" href="#how-it-works">Как это работает <span>↓</span></a></div><div class="hero-list"><span>Одежда</span><span>Техника</span><span>Мебель</span><span>Велосипеды</span><span>Сезонные вещи</span></div></div><div class="hero-art"><div class="art-label">бокс № 024 · свободен</div><div class="warehouse"><div class="shelf"><i></i><i></i><i></i></div><div class="door"><b></b></div></div><img src="assets/tuk-box.png" alt="Тюк держит коробку" class="tuk tuk-hero"><div class="art-caption"><strong>Тюк рядом</strong><span>подскажет размер бокса</span></div></div></section>
+<section class="hero container"><div class="hero-copy"><div class="eyebrow">Личное хранение рядом с вами</div><h1>Место для того,<br><em>что пока не нужно</em></h1><p class="hero-text">Сухие охраняемые боксы для вещей, которым тесно дома Выберите размер, забронируйте и освободите пространство</p><div class="hero-actions"><a class="button primary" href="#warehouses">Выбрать склад</a><a class="text-link" href="#calculator">Рассчитать стоимость</a></div><div class="hero-list"><span>Одежда</span><span>Техника</span><span>Мебель</span><span>Велосипеды</span><span>Сезонные вещи</span></div></div><div class="hero-art"><div class="art-label">бокс № 024 · свободен</div><div class="warehouse"><div class="shelf"><i></i><i></i><i></i></div><div class="door"><b></b></div></div><img src="assets/tuk-box.png" alt="Тюк держит коробку" class="tuk tuk-hero"><div class="art-caption"><strong>Тюк рядом</strong><span>подскажет размер бокса</span></div></div></section>
 <div class="trust-strip"><div class="container trust-inner"><span><b>от 1 490 ₽</b> в месяц</span><span><b>8:00–22:00</b> доступ к вещам</span><span><b>24/7</b> охрана территории</span></div></div>
-<section class="section container" id="calculator"><div class="section-heading"><div><div class="eyebrow">01 / калькулятор</div><h2>Сколько места<br><em>вам нужно?</em></h2></div><p>Выберите сценарий и срок Цена обновится сразу, без заявки и звонка</p></div><div class="calculator"><div class="calculator-controls"><div class="control-group"><label>Что будете хранить?</label><div class="choice-grid" id="itemChoices"><button class="choice active" data-item="seasonal">Сезонные вещи <span>01</span></button><button class="choice" data-item="move">Вещи при переезде <span>02</span></button><button class="choice" data-item="hobby">Хобби и спорт <span>03</span></button><button class="choice" data-item="furniture">Мебель и техника <span>04</span></button></div></div><div class="control-group"><label for="term">Срок аренды</label><div class="range-row"><input id="term" type="range" min="1" max="12" value="3"><output id="termValue">3 месяца</output></div></div></div><aside class="estimate"><span class="estimate-label">Ваш ориентир</span><div class="estimate-number"><strong id="price">4 470</strong> <small>₽</small></div><p>за весь срок · бокс <b id="size">2 м²</b></p><button class="button dark" type="button" id="reserveButton">Забронировать бокс <span>↗</span></button></aside></div><p class="fine-print">Расчёт примерный Финальная цена зависит от адреса и доступности боксов</p></section>
+<section class="section container storage-demo" id="warehouses" aria-labelledby="warehouses-title">
+  <div class="section-heading storage-heading">
+    <div>
+      <div class="storage-kicker">Демо-сценарий</div>
+      <h2 id="warehouses-title">Склады <em>на карте</em></h2>
+    </div>
+    <p>Выберите склад в Москве, найдите свою ячейку на плане и оформите доставку нужных вещей.</p>
+  </div>
+  <div class="storage-workspace">
+    <ol class="storage-steps" aria-label="Этапы демо">
+      <li><button type="button" data-storage-step="map" aria-current="step"><span aria-hidden="true">1</span> Склад</button></li>
+      <li><button type="button" data-storage-step="plan" disabled><span aria-hidden="true">2</span> Планировка</button></li>
+      <li><button type="button" data-storage-step="cell" disabled><span aria-hidden="true">3</span> Мои вещи</button></li>
+    </ol>
+    <div class="storage-pane storage-split" data-storage-pane="map">
+      <div class="storage-map" aria-label="Карта складов Москвы">
+        <div class="storage-map-schematic" data-map-schematic>
+          <span class="storage-map-city" aria-hidden="true">Москва</span>
+        </div>
+        <div class="storage-map-live" data-map-live></div>
+        <span class="storage-map-label" data-map-label>Схема Москвы</span>
+      </div>
+      <div class="storage-sidebar">
+        <h3 id="storage-map-title" tabindex="-1">Выберите склад</h3>
+        <div class="storage-locations" data-storage-locations></div>
+        <button class="storage-action" type="button" data-view-plan>Смотреть планировку</button>
+      </div>
+    </div>
+    <div class="storage-pane storage-split" data-storage-pane="plan" hidden>
+      <div class="storage-drawing">
+        <div class="storage-drawing-head"><span>План этажа</span><span data-storage-floor></span></div>
+        <div data-storage-plan></div>
+        <div class="storage-legend"><span><i></i> Ваша ячейка</span><span><i></i> Остальные ячейки</span></div>
+      </div>
+      <div class="storage-sidebar">
+        <div class="storage-kicker">Выбранный склад</div>
+        <h3 id="storage-plan-title" tabindex="-1"></h3>
+        <p class="storage-context" data-storage-address></p>
+        <div class="storage-cell-summary" data-storage-unit></div>
+        <button class="storage-action" type="button" data-open-cell>Открыть мою ячейку</button>
+        <button class="storage-back" type="button" data-storage-back="map">К карте складов</button>
+      </div>
+    </div>
+    <div class="storage-pane storage-split" data-storage-pane="cell" hidden>
+      <div class="storage-inventory">
+        <div class="storage-kicker" data-storage-cell-context></div>
+        <h3 id="storage-cell-title" tabindex="-1"></h3>
+        <p class="storage-context" id="storage-inventory-help">Отметьте вещи, которые хотите получить.</p>
+        <fieldset class="storage-items" aria-label="Вещи в ячейке" aria-describedby="storage-inventory-help" data-storage-items></fieldset>
+        <button class="storage-back" type="button" data-storage-back="plan">К планировке</button>
+      </div>
+      <div class="storage-sidebar storage-order">
+        <h4>Доставка</h4>
+        <p class="storage-context" aria-live="polite" data-storage-count></p>
+        <button class="storage-action" type="button" data-open-delivery disabled>Оформить доставку</button>
+        <p class="storage-previous" data-last-request hidden></p>
+      </div>
+    </div>
+  </div>
+  <noscript><p>Включите JavaScript, чтобы открыть карту, планировку и форму доставки.</p></noscript>
+  <dialog class="storage-dialog" aria-labelledby="storage-delivery-title" id="storage-delivery">
+    <button class="storage-close" type="button" aria-label="Закрыть форму" data-close-delivery>×</button>
+    <div data-delivery-entry>
+      <h3 id="storage-delivery-title">Заявка на доставку</h3>
+      <p class="storage-context" data-delivery-summary></p>
+      <form id="storage-delivery-form">
+        <div class="storage-fields">
+          <label>Имя получателя<input name="recipient" autocomplete="off" required maxlength="100" autofocus></label>
+          <label>Телефон<input name="phone" type="tel" autocomplete="off" placeholder="+7 000 000-00-00" required maxlength="25"></label>
+          <label class="storage-field-wide">Адрес доставки<input name="address" autocomplete="off" placeholder="Улица, дом, квартира" required maxlength="240"></label>
+          <label class="storage-field-wide">Комментарий <span>(необязательно)</span><textarea name="comment" rows="2" maxlength="400"></textarea></label>
+        </div>
+        <p class="storage-form-note">Используйте вымышленные данные. Демо-заявка хранится в этом браузере.</p>
+        <p class="storage-form-error" role="alert" data-delivery-error hidden></p>
+        <button class="storage-action" type="submit">Оставить заявку</button>
+      </form>
+    </div>
+    <div data-delivery-success hidden>
+      <h3 id="storage-success-title" tabindex="-1">Заявка сохранена</h3>
+      <p data-delivery-receipt></p>
+      <button class="storage-action" type="button" data-close-delivery>К моим вещам</button>
+    </div>
+  </dialog>
+</section>
+<section class="section container" id="calculator"><div class="section-heading"><div><div class="eyebrow">01 / калькулятор</div><h2>Сколько места<br><em>вам нужно?</em></h2></div><p>Выберите сценарий и срок Цена обновится сразу, без заявки и звонка</p></div><div class="calculator"><div class="calculator-controls"><div class="control-group"><label>Что будете хранить?</label><div class="choice-grid" id="itemChoices"><button class="choice active" data-item="seasonal">Сезонные вещи <span>01</span></button><button class="choice" data-item="move">Вещи при переезде <span>02</span></button><button class="choice" data-item="hobby">Хобби и спорт <span>03</span></button><button class="choice" data-item="furniture">Мебель и техника <span>04</span></button></div></div><div class="control-group"><label for="term">Срок аренды</label><div class="range-row"><input id="term" type="range" min="1" max="12" value="3"><output id="termValue">3 месяца</output></div></div></div><aside class="estimate"><span class="estimate-label">Ваш ориентир</span><div class="estimate-number"><strong id="price">4 470</strong> <small>₽</small></div><p>за весь срок · бокс <b id="size">2 м²</b></p><a class="button dark" href="#warehouses">Выбрать склад</a></aside></div><p class="fine-print">Расчёт примерный Финальная цена зависит от адреса и доступности боксов</p></section>
 <section class="section muted" id="how-it-works"><div class="container"><div class="section-heading"><div><div class="eyebrow">02 / всё понятно</div><h2>Четыре шага<br><em>до свободной комнаты.</em></h2></div><p>Вы управляете хранением сами Мы отвечаем за пространство, доступ и безопасность</p></div><div class="steps"><article><span>01</span><h3>Подберите размер</h3><p>Выберите сценарий в калькуляторе или спросите Тюка</p></article><article><span>02</span><h3>Забронируйте бокс</h3><p>Оставьте контакты, адрес и дату заезда онлайн</p></article><article><span>03</span><h3>Привезите вещи</h3><p>Самостоятельно или с доставкой На месте есть тележки</p></article><article><span>04</span><h3>Заберите, когда нужно</h3><p>Приезжайте по персональному ключу с 8:00 до 22:00</p></article></div></div></section>
 <section class="section container" id="roadmap"><div class="section-heading"><div><div class="eyebrow">03 / ваш путь</div><h2>От поиска места<br><em>до нужной вещи</em></h2></div></div><div class="roadmap"><article class="active"><i>1</i><span>сейчас</span><h3>Ищете место</h3><p>Сравниваете размер, цену и адрес</p></article><article><i>2</i><span>через 5 минут</span><h3>Бронируете бокс</h3><p>Выбираете удобную дату заезда</p></article><article><i>3</i><span>в день заезда</span><h3>Привозите вещи</h3><p>Всё закрыто и под вашим ключом</p></article><article><i>4</i><span>в любой момент</span><h3>Забираете нужное</h3><p>Продлеваете или завершаете аренду</p></article></div></section>
 <section class="assistant-section container"><div class="assistant-card"><img src="assets/tuk-calc.png" alt="Тюк показывает на калькулятор" class="tuk tuk-calc"><div><div class="eyebrow">тюк ai · онлайн</div><h2>Есть вопрос<br><em>про хранение?</em></h2><p>Подскажу, какой бокс выбрать, что можно хранить и как получить доступ</p><button class="button light" id="openChat" type="button">Спросить Тюка <span>↗</span></button></div></div></section>
 <section class="section muted faq-section" id="faq"><div class="container"><div class="section-heading"><div><div class="eyebrow">04 / faq</div><h2>Ответы<br><em>на главное</em></h2></div><p>Коротко объясняем условия, чтобы вы могли принять решение без лишних звонков</p></div><div class="faq-list"><details open><summary>Что можно хранить?<span>+</span></summary><p>Одежду, мебель, книги, технику, велосипеды, спортивный инвентарь и другие личные вещи</p></details><details><summary>Что нельзя хранить?<span>+</span></summary><p>Продукты, животных, оружие, легковоспламеняющиеся и опасные материалы</p></details><details><summary>Как выбрать размер бокса?<span>+</span></summary><p>Выберите сценарий в калькуляторе Он покажет ориентировочную площадь. Если сомневаетесь, спросите Тюка</p></details><details><summary>Можно ли приезжать к вещам?<span>+</span></summary><p>Да, в часы доступа с 8:00 до 22:00 по персональному ключу</p></details><details><summary>Как оплачивается аренда?<span>+</span></summary><p>Ежемесячно картой или по СБП Срок можно продлить в любой момент</p></details><details><summary>Можно ли забрать вещи раньше?<span>+</span></summary><p>Да Доступ к боксу остаётся у вас до завершения аренды</p></details><details><summary>Есть ли доставка?<span>+</span></summary><p>Да, можно заказать доставку при бронировании Стоимость зависит от адреса и объёма</p></details><details><summary>Как защищены вещи?<span>+</span></summary><p>Территория охраняется, помещения сухие, а доступ к боксу есть только у арендатора</p></details></div></div></section>
 </main><footer class="site-footer container"><a class="brand" href="#top"><img class="brand-logo" src="assets/logo.svg" alt=""><span>вещник</span></a><span>Хранение, которое освобождает</span><span>© 2026</span></footer>
-<div class="toast" id="toast">Бокс зарезервирован — скоро свяжемся с вами</div><button class="chat-launch" id="chatLaunch" aria-label="Открыть Тюк AI"><img src="assets/tuk-chat.png" alt=""></button><aside class="chat" id="chat" aria-label="Тюк AI"><div class="chat-head"><div><strong>Тюк AI</strong><span>отвечаю сразу</span></div><button id="closeChat" aria-label="Закрыть чат">×</button></div><div class="messages" id="messages"><div class="message bot">Привет! Я Тюк Помогу разобраться с хранением и подобрать бокс.</div><div class="quick" id="quick"><button>Сколько стоит?</button><button>Как выбрать размер?</button><button>Что можно хранить?</button><button>Как забрать вещи?</button></div></div><form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Напишите вопрос…" autocomplete="off"><button aria-label="Отправить">↑</button></form></aside>
+<button class="chat-launch" id="chatLaunch" aria-label="Открыть Тюк AI"><img src="assets/tuk-chat.png" alt=""></button><aside class="chat" id="chat" aria-label="Тюк AI"><div class="chat-head"><div><strong>Тюк AI</strong><span>отвечаю сразу</span></div><button id="closeChat" aria-label="Закрыть чат">×</button></div><div class="messages" id="messages"><div class="message bot">Привет! Я Тюк Помогу разобраться с хранением и подобрать бокс.</div><div class="quick" id="quick"><button>Сколько стоит?</button><button>Как выбрать размер?</button><button>Что можно хранить?</button><button>Как забрать вещи?</button></div></div><form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Напишите вопрос…" autocomplete="off"><button aria-label="Отправить">↑</button></form></aside>
 </body></html>

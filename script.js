@@ -15,8 +15,6 @@ document.querySelectorAll('.choice').forEach(button => button.addEventListener('
   document.querySelector('.choice.active')?.classList.remove('active'); button.classList.add('active'); selectedItem = button.dataset.item; updateEstimate();
 }));
 termInput.addEventListener('input', updateEstimate);
-const toast = document.querySelector('#toast');
-document.querySelector('#reserveButton').addEventListener('click', () => { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3500); });
 const chat = document.querySelector('#chat');
 const openChat = () => chat.classList.add('open');
 document.querySelector('#chatLaunch').addEventListener('click', openChat);
