@@ -19,3 +19,7 @@
 
 /* alignment pass */
 .hero-art{display:flex;flex-direction:column;align-items:stretch}.warehouse{width:min(100%,430px);margin-left:auto;margin-right:auto}.tuk-hero{object-position:50% 50%}.art-caption{left:25px}.trust-inner{align-items:center}.calculator-controls,.estimate{display:flex;flex-direction:column;justify-content:center}.estimate-number,.estimate p{align-self:flex-start}.assistant-card{align-items:center}.assistant-card .tuk-calc{align-self:center;margin-inline:auto}.chat-head,.chat-form{align-items:center}.chat-launch{align-items:center;justify-content:center}
+
+#how-it-works .section-heading h2 {
+  letter-spacing: -.025em;
+}

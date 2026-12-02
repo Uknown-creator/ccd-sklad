@@ -11,12 +11,6 @@
 .storage-heading { margin-bottom: 28px; }
 .storage-heading h2 { margin-top: .55rem; letter-spacing: -.05em; }
 .storage-heading h2 em { color: var(--storage-accent); }
-.storage-heading > p {
-  max-width: 340px;
-  font-size: 1rem;
-  color: var(--storage-muted);
-}
-
 .storage-kicker {
   color: var(--storage-accent);
   font-size: .875rem;
@@ -367,7 +361,7 @@
 }
 .storage-request-intro p { max-width: 325px; margin: 0; color: var(--storage-muted); line-height: 1.55; }
 .storage-request-form .storage-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
-.storage-request-form :is(.storage-form-note, .storage-form-error) { margin: 0; }
+.storage-request-form .storage-form-error { margin: 0; }
 .storage-request-receipt {
   margin: 14px 0 0;
   padding: 12px 14px;

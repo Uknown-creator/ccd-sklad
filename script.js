@@ -20,13 +20,22 @@ const openChat = () => chat.classList.add('open');
 document.querySelector('#chatLaunch').addEventListener('click', openChat);
 document.querySelector('#openChat').addEventListener('click', openChat);
 document.querySelector('#closeChat').addEventListener('click', () => chat.classList.remove('open'));
-const answers = {
-  'стоимость': 'Стоимость зависит от размера бокса и срока аренды Примерную цену можно рассчитать в калькуляторе на сайте',
-  'размер': 'Выберите тип вещей в калькуляторе Мы покажем ориентировочную площадь и стоимость хранения',
-  'хранить': 'Обычно хранят одежду, мебель, технику, книги, велосипеды и сезонные вещи Продукты, животных, оружие и опасные материалы хранить нельзя',
-  'забрать': 'Вы можете приехать к боксу в часы доступа и забрать нужные вещи Доступ предоставляется по персональному ключу'
-};
-function botAnswer(text) { const key = Object.keys(answers).find(k => text.toLowerCase().includes(k)); return key ? answers[key] : 'Я пока отвечаю только на основные вопросы о хранении Попробуйте спросить о стоимости, размере бокса, доступных вещах или получении доступа'; }
+const seasonalRate = priceByItem.seasonal;
+const answers = [
+  [/сколько.*сто(ит|ить)|стоимост|(?:^|[\s,.?!])цен[аеуы]|тариф/iu,
+    `Хранение сезонных вещей в боксе ${seasonalRate.size} м² стоит от ${formatPrice(seasonalRate.monthly)} ₽ в месяц. Три месяца по этому тарифу обойдутся в ${formatPrice(seasonalRate.monthly * 3)} ₽. В калькуляторе можно посмотреть цены для других вещей и сроков.`],
+  [/размер|сколько места|площад/iu,
+    'Выберите в калькуляторе, что будете хранить. Он покажет подходящий размер бокса и примерную стоимость.'],
+  [/забрать|достав|получить вещ|доступ/iu,
+    'За вещами можно приехать с 8:00 до 22:00. Чтобы заказать доставку, откройте свою ячейку и отметьте нужные вещи.'],
+  [/хранить|хранен/iu,
+    'Можно хранить одежду, мебель, технику, книги и велосипеды. Продукты, животных, оружие и опасные материалы хранить нельзя.']
+];
+
+function botAnswer(text) {
+  const answer = answers.find(([pattern]) => pattern.test(text));
+  return answer?.[1] ?? 'Я могу подсказать стоимость, помочь выбрать бокс и рассказать, как забрать вещи. Попробуйте один из вариантов выше.';
+}
 const messages = document.querySelector('#messages');
 function addMessage(text, type) { const div = document.createElement('div'); div.className = `message ${type}`; div.textContent = text; messages.appendChild(div); messages.scrollTop = messages.scrollHeight; }
 function ask(text) { if (!text.trim()) return; addMessage(text, 'user'); setTimeout(() => addMessage(botAnswer(text), 'bot'), 520); }
