@@ -192,11 +192,9 @@
   function updateLastRequest() {
     const output = find('[data-last-request]');
     try {
-      const prefix = requestKey(current);
-      const keys = Object.keys(localStorage).filter(key => key.startsWith(prefix)).sort();
-      const last = keys.at(-1);
+      const last = demoRequests.latestId(requestKey(current));
       output.hidden = !last;
-      if (last) output.textContent = 'Последняя заявка № ' + last.slice(-12);
+      if (last) output.textContent = 'Последняя заявка № ' + last;
     } catch {
       output.hidden = true;
     }
@@ -267,10 +265,9 @@
     const recipient = fields.get('recipient').trim();
     const phone = fields.get('phone').trim();
     const address = fields.get('address').trim();
-    const validPhone = /^\+?[\d ()-]+$/.test(phone) && /^\d{10,15}$/.test(phone.replace(/\D/g, ''));
     const contactError = [
       [recipient, 'recipient', 'Укажите имя получателя.'],
-      [validPhone, 'phone', 'Введите телефон с 10–15 цифрами.'],
+      [demoRequests.isValidPhone(phone), 'phone', 'Введите телефон с 10–15 цифрами.'],
       [address, 'address', 'Укажите адрес доставки.']
     ].find(([valid]) => !valid);
 
@@ -282,16 +279,13 @@
       return;
     }
 
-    const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte =>
-      byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const time = new Date().toISOString();
-    const request = {
-      id, time, warehouse: current.id, cell: unitNumber(current, current.demoIndex),
-      items: current.items.filter((_, index) => selectedItems.has(index)),
-      recipient, phone, address, comment: fields.get('comment').trim()
-    };
+    let id;
     try {
-      localStorage.setItem(requestKey(current) + time + '.' + id, JSON.stringify(request));
+      id = demoRequests.save(requestKey(current), {
+        warehouse: current.id, cell: unitNumber(current, current.demoIndex),
+        items: current.items.filter((_, index) => selectedItems.has(index)),
+        recipient, phone, address, comment: fields.get('comment').trim()
+      });
     } catch {
       deliveryError.textContent = 'Браузер не смог сохранить заявку. Проверьте настройки хранения и попробуйте снова.';
       deliveryError.hidden = false;
@@ -319,27 +313,40 @@
     stylesheet.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
     stylesheet.crossOrigin = 'anonymous';
     stylesheet.addEventListener('load', () => {
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
-      script.crossOrigin = 'anonymous';
-      script.addEventListener('load', initLiveMap, { once: true });
-      document.head.append(script);
+      loadMapScript(
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
+        () => loadMapScript(
+          'https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js',
+          'sha256-aONI5+UKxpAPe9ERZ51xCMhNXfIAWCskwUKerF6nJRQ=',
+          initLiveMap
+        )
+      );
     }, { once: true });
     document.head.append(stylesheet);
   }
 
+  function loadMapScript(url, integrity, onLoad) {
+    const script = document.createElement('script');
+    script.src = url;
+    script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
+    script.addEventListener('load', onLoad, { once: true });
+    document.head.append(script);
+  }
+
   function initLiveMap() {
     const leaflet = window.L;
-    if (!leaflet) return;
+    if (!leaflet?.esri) return;
     const mapElement = find('[data-map-live]');
     const map = leaflet.map(mapElement, { scrollWheelZoom: false, minZoom: 10 });
     const bounds = leaflet.latLngBounds(warehouses.map(warehouse => warehouse.coords));
     map.fitBounds(bounds, { padding: [36, 44], maxZoom: 12 });
-    const tiles = leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    const tiles = leaflet.esri.tiledMapLayer({
+      url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer',
       maxZoom: 19
     });
+    map.attributionControl.setPrefix('<a href="https://www.esri.com/en-us/arcgis/products/arcgis-online/overview">Esri ArcGIS</a>');
 
     const liveButtons = new Map();
     warehouses.forEach((warehouse, index) => {

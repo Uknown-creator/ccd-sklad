@@ -33,3 +33,66 @@ function ask(text) { if (!text.trim()) return; addMessage(text, 'user'); setTime
 document.querySelectorAll('.quick button').forEach(button => button.addEventListener('click', () => ask(button.textContent)));
 document.querySelector('#chatForm').addEventListener('submit', event => { event.preventDefault(); const input = document.querySelector('#chatInput'); ask(input.value); input.value = ''; });
 updateEstimate();
+
+const demoRequests = {
+  isValidPhone(phone) {
+    return /^\+?[\d ()-]+$/.test(phone) && /^\d{10,15}$/.test(phone.replace(/\D/g, ''));
+  },
+  save(prefix, fields) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte =>
+      byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const time = new Date().toISOString();
+    localStorage.setItem(prefix + time + '.' + id, JSON.stringify({ id, time, ...fields }));
+    return id;
+  },
+  latestId(prefix) {
+    return Object.keys(localStorage).filter(key => key.startsWith(prefix)).sort().at(-1)?.slice(-12);
+  }
+};
+
+const storageRequestForm = document.querySelector('#storage-request-form');
+const storageRequestError = storageRequestForm.querySelector('[data-storage-request-error]');
+const storageRequestReceipt = storageRequestForm.querySelector('[data-storage-request-receipt]');
+const storageRequestPrefix = 'veshnik.storage-demo.';
+
+try {
+  const lastRequestId = demoRequests.latestId(storageRequestPrefix);
+  if (lastRequestId) {
+    storageRequestReceipt.textContent = 'Последняя заявка на хранение № ' + lastRequestId;
+    storageRequestReceipt.hidden = false;
+  }
+} catch {
+  // The form remains available and reports storage errors on submission.
+}
+
+storageRequestForm.addEventListener('input', () => { storageRequestError.hidden = true; });
+storageRequestForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(storageRequestForm);
+  const name = fields.get('name').trim();
+  const phone = fields.get('phone').trim();
+  if (!name || !demoRequests.isValidPhone(phone)) {
+    storageRequestError.textContent = name ? 'Введите телефон с 10–15 цифрами.' : 'Укажите ваше имя.';
+    storageRequestError.hidden = false;
+    storageRequestForm.elements.namedItem(name ? 'phone' : 'name').focus();
+    return;
+  }
+
+  let id;
+  try {
+    id = demoRequests.save(storageRequestPrefix, {
+      name, phone, area: fields.get('area').trim(), items: fields.get('items').trim()
+    });
+  } catch {
+    storageRequestError.textContent = 'Браузер не смог сохранить заявку. Проверьте настройки хранения и попробуйте снова.';
+    storageRequestError.hidden = false;
+    return;
+  }
+
+  storageRequestError.hidden = true;
+  storageRequestForm.reset();
+  storageRequestReceipt.textContent = 'Демо-заявка на хранение № ' + id + ' сохранена в этом браузере.';
+  storageRequestReceipt.hidden = false;
+  storageRequestReceipt.focus();
+});
+storageRequestForm.querySelector('fieldset').disabled = false;

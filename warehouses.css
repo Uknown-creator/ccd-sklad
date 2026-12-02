@@ -1,4 +1,4 @@
-.storage-demo {
+.storage-demo, .storage-request {
   --storage-accent: #a83e1d;
   --storage-tint: #fff0e6;
   --storage-muted: #695e55;
@@ -6,7 +6,7 @@
   scroll-margin-top: 24px;
 }
 
-.storage-demo [hidden] { display: none !important; }
+:is(.storage-demo, .storage-request) [hidden] { display: none !important; }
 
 .storage-heading { margin-bottom: 28px; }
 .storage-heading h2 { margin-top: .55rem; letter-spacing: -.05em; }
@@ -91,7 +91,7 @@
 }
 .storage-sidebar .storage-kicker, .storage-inventory .storage-kicker { margin-bottom: 10px; }
 .storage-context { margin: 0 0 20px; color: var(--storage-muted); line-height: 1.5; }
-.storage-demo :is(button, a, input, textarea, [tabindex]):focus-visible {
+:is(.storage-demo, .storage-request) :is(button, a, input, textarea, [tabindex]):focus-visible {
   outline: 3px solid #a83e1d;
   outline-offset: 3px;
 }
@@ -344,7 +344,45 @@
 .storage-form-note, .storage-form-error { margin: 14px 0; color: var(--storage-muted); font-size: .875rem; line-height: 1.45; }
 .storage-form-error { color: #972c16; font-weight: 700; }
 
+.storage-request.section { padding-top: 0; }
+.storage-request-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  overflow: hidden;
+  border: 1px solid var(--storage-border);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 18px 54px #50351c12;
+}
+.storage-request-intro, .storage-request-form { padding: clamp(22px, 4vw, 48px); }
+.storage-request-intro {
+  background: #f5e9dd;
+  border-right: 1px solid var(--storage-border);
+}
+.storage-request-intro h2 {
+  max-width: 10ch;
+  margin: 14px 0;
+  font-size: clamp(2rem, 4.1vw, 3.375rem);
+  letter-spacing: -.05em;
+}
+.storage-request-intro p { max-width: 325px; margin: 0; color: var(--storage-muted); line-height: 1.55; }
+.storage-request-form .storage-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.storage-request-form :is(.storage-form-note, .storage-form-error) { margin: 0; }
+.storage-request-receipt {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #edf4e9;
+  color: #314e2b;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
+  .storage-request-card { grid-template-columns: minmax(0, 1fr); }
+  .storage-request-intro { border-right: 0; border-bottom: 1px solid var(--storage-border); }
+  .storage-request-intro h2 { max-width: none; }
+
   .storage-split { grid-template-columns: minmax(0, 1fr); }
   .storage-map { min-height: 300px; }
   .storage-sidebar { border-left: 0; border-top: 1px solid var(--storage-border); }
