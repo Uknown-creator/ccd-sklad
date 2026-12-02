@@ -1,0 +1,68 @@
+name: Publish site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Build site
+        env:
+          MAPS_API_TOKEN: ${{ secrets.MAPS_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import shutil
+          from pathlib import Path
+
+          key = os.environ.get("MAPS_API_TOKEN", "")
+          if not re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", key):
+              raise SystemExit("Set a valid MAPS_API_TOKEN repository secret.")
+
+          source = Path("index.html").read_text(encoding="utf-8")
+          marker = "data-map-live data-yandex-key"
+          if source.count(marker) != 1:
+              raise SystemExit("The map key placeholder must occur once.")
+
+          site = Path("_site")
+          site.mkdir()
+          (site / "index.html").write_text(
+              source.replace(marker, f'{marker}="{key}"'), encoding="utf-8"
+          )
+          for name in ("styles.css", "script.js", "warehouses.css", "warehouses.js"):
+              shutil.copyfile(name, site / name)
+          shutil.copytree("assets", site / "assets")
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy site
+        id: deploy
+        uses: actions/deploy-pages@v4
