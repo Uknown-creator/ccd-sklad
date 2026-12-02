@@ -152,6 +152,20 @@
   user-select: none;
 }
 .storage-map-schematic .storage-map-pin { transform: translate(-50%, -50%); }
+.storage-map-live .storage-map-pin { top: 0; left: 0; transform: translate(-50%, -50%); }
+.storage-map-zoom { display: grid; gap: 2px; }
+.storage-map-zoom-button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--storage-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 1.25rem/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
 .storage-map .storage-map-pin[aria-pressed="true"] {
   background: var(--storage-accent);
   box-shadow: 0 0 0 4px #a83e1d39, 0 2px 8px #30271e50;

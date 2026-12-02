@@ -4,7 +4,7 @@
   const warehouses = [
     {
       id: 'sokol', name: 'Сокол', address: 'Ленинградский проспект, район Сокол',
-      coords: [55.8053, 37.5150], position: [24, 29], floor: 1,
+      coords: [37.5150, 55.8053], position: [24, 29], floor: 1,
       prefix: 'А', first: 21, demoIndex: 3, sizes: [2, 2, 3, 4, 4, 3, 2, 2],
       items: [
         ['Городской велосипед', 'Спорт и транспорт', 1],
@@ -15,7 +15,7 @@
     },
     {
       id: 'sokolniki', name: 'Сокольники', address: 'Сокольническая площадь, район Сокольники',
-      coords: [55.7894, 37.6794], position: [74, 39], floor: 2,
+      coords: [37.6794, 55.7894], position: [74, 39], floor: 2,
       prefix: 'Б', first: 35, demoIndex: 6, sizes: [1, 2, 2, 3, 4, 4, 3, 2],
       items: [
         ['Сноуборд в чехле', 'Спортивный инвентарь', 1],
@@ -25,7 +25,7 @@
     },
     {
       id: 'paveletskaya', name: 'Павелецкая', address: 'Павелецкая площадь, Замоскворечье',
-      coords: [55.7298, 37.6415], position: [62, 76], floor: 1,
+      coords: [37.6415, 55.7298], position: [62, 76], floor: 1,
       prefix: 'В', first: 11, demoIndex: 4, sizes: [2, 3, 3, 5, 4, 3, 2, 1],
       items: [
         ['Коробка с посудой', 'Для дома', 2],
@@ -74,15 +74,20 @@
     mapButtons.get(warehouse.id).push(element);
   }
 
+  function warehousePin(warehouse, number) {
+    const pin = button('storage-map-pin', number);
+    pin.setAttribute('aria-label', 'Склад «' + warehouse.name + '»');
+    pin.title = warehouse.name;
+    registerMapButton(pin, warehouse);
+    return pin;
+  }
+
   for (const [index, warehouse] of warehouses.entries()) {
     const number = String(index + 1);
-    const marker = button('storage-map-pin', number);
+    const marker = warehousePin(warehouse, number);
     marker.style.left = warehouse.position[0] + '%';
     marker.style.top = warehouse.position[1] + '%';
-    marker.setAttribute('aria-label', 'Склад «' + warehouse.name + '»');
-    marker.title = warehouse.name;
     schematic.append(marker);
-    registerMapButton(marker, warehouse);
 
     const location = button('storage-location', '');
     const badge = document.createElement('span');
@@ -306,90 +311,91 @@
 
   syncMapButtons();
 
-  function loadLiveMap() {
-    const stylesheet = document.createElement('link');
-    stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-    stylesheet.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-    stylesheet.crossOrigin = 'anonymous';
-    stylesheet.addEventListener('load', () => {
-      loadMapScript(
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-        'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
-        () => loadMapScript(
-          'https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js',
-          'sha256-aONI5+UKxpAPe9ERZ51xCMhNXfIAWCskwUKerF6nJRQ=',
-          initLiveMap
-        )
-      );
-    }, { once: true });
-    document.head.append(stylesheet);
-  }
+  async function loadLiveMap() {
+    const mapElement = find('[data-map-live]');
+    let apiKey = mapElement.dataset.yandexKey;
+    if (!apiKey && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+      try {
+        apiKey = (await import('./yandex.local.js')).default;
+      } catch {
+        return;
+      }
+    }
+    if (!apiKey) return;
 
-  function loadMapScript(url, integrity, onLoad) {
+    const apiUrl = new URL('https://api-maps.yandex.ru/v3/');
+    apiUrl.searchParams.set('apikey', apiKey);
+    apiUrl.searchParams.set('lang', 'ru_RU');
+
     const script = document.createElement('script');
-    script.src = url;
-    script.integrity = integrity;
-    script.crossOrigin = 'anonymous';
-    script.addEventListener('load', onLoad, { once: true });
+    script.src = apiUrl.href;
+    script.addEventListener('load', async () => {
+      const api = window.ymaps3;
+      if (!api?.ready) return;
+      try {
+        await api.ready;
+      } catch {
+        return; // Keep the clickable schematic when the provider is unavailable.
+      }
+
+      const observer = new ResizeObserver(([{ contentRect }]) => {
+        if (!contentRect.width || !contentRect.height) return;
+        observer.disconnect();
+        initLiveMap(api, mapElement);
+      });
+      observer.observe(mapElement);
+    }, { once: true });
     document.head.append(script);
   }
 
-  function initLiveMap() {
-    const leaflet = window.L;
-    if (!leaflet?.esri) return;
-    const mapElement = find('[data-map-live]');
-    const map = leaflet.map(mapElement, { scrollWheelZoom: false, minZoom: 10 });
-    const bounds = leaflet.latLngBounds(warehouses.map(warehouse => warehouse.coords));
-    map.fitBounds(bounds, { padding: [36, 44], maxZoom: 12 });
-    const tiles = leaflet.esri.tiledMapLayer({
-      url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer',
-      maxZoom: 19
+  function initLiveMap(api, mapElement) {
+    const {
+      YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker,
+      YMapControls, YMapControl, YMapListener
+    } = api;
+    const map = new YMap(mapElement, {
+      location: { bounds: [[37.49, 55.83], [37.70, 55.71]] },
+      margin: [24, 24, 24, 24],
+      behaviors: ['drag', 'pinchZoom', 'dblClick'],
+      mode: 'raster'
     });
-    map.attributionControl.setPrefix('<a href="https://www.esri.com/en-us/arcgis/products/arcgis-online/overview">Esri ArcGIS</a>');
+
+    const groundLayer = YMapDefaultSchemeLayer.defaultProps.source + ':ground';
+    map.addChild(new YMapDefaultSchemeLayer());
+    map.addChild(new YMapDefaultFeaturesLayer());
 
     const liveButtons = new Map();
-    warehouses.forEach((warehouse, index) => {
-      const marker = leaflet.marker(warehouse.coords, {
-        icon: leaflet.divIcon({
-          className: 'storage-map-pin', html: String(index + 1),
-          iconSize: [38, 38], iconAnchor: [19, 19]
-        }),
-        title: warehouse.name
-      }).addTo(map);
-      const element = marker.getElement();
-      element.setAttribute('aria-label', 'Склад «' + warehouse.name + '»');
-      liveButtons.set(warehouse.id, element);
-      registerMapButton(element, warehouse);
-      // Leaflet emits a click for Enter. Handle Space for the same button semantics.
-      element.addEventListener('keydown', event => {
-        if (event.key === ' ') {
-          event.preventDefault();
-          chooseWarehouse(warehouse);
-        }
-      });
-    });
+    for (const [index, warehouse] of warehouses.entries()) {
+      const marker = warehousePin(warehouse, String(index + 1));
+      liveButtons.set(warehouse.id, marker);
+      map.addChild(new YMapMarker({ coordinates: warehouse.coords, blockBehaviors: true }, marker));
+    }
     syncMapButtons();
 
-    for (const [label, text] of [['Zoom in', 'Приблизить'], ['Zoom out', 'Отдалить']]) {
-      const control = mapElement.querySelector('[aria-label="' + label + '"]');
-      control?.setAttribute('aria-label', text);
-      control?.setAttribute('title', text);
+    const zoom = document.createElement('div');
+    zoom.className = 'storage-map-zoom';
+    for (const [symbol, label, delta] of [['+', 'Приблизить', 1], ['−', 'Отдалить', -1]]) {
+      const control = button('storage-map-zoom-button', symbol);
+      control.setAttribute('aria-label', label);
+      control.addEventListener('click', () => map.setLocation({ zoom: map.zoom + delta }));
+      zoom.append(control);
     }
+    map.addChild(new YMapControls({ position: 'top left' }, [new YMapControl({}, zoom)]));
 
-    tiles.once('tileload', () => {
-      const focused = document.activeElement;
-      const focusedWarehouse = schematic.contains(focused) && focused.dataset.warehouse;
-      mapElement.classList.add('is-live');
-      if (focusedWarehouse) liveButtons.get(focusedWarehouse)?.focus({ preventScroll: true });
-      schematic.hidden = true;
-      find('[data-map-label]').hidden = true;
-    });
-    tiles.addTo(map);
+    map.addChild(new YMapListener({
+      onStateChanged(state) {
+        if (mapElement.classList.contains('is-live')) return;
+        const tiles = state.getLayerState(groundLayer, 'tile');
+        if (!tiles?.tilesReady) return;
 
-    new ResizeObserver(() => {
-      if (mapElement.clientWidth) map.invalidateSize({ pan: false });
-    }).observe(mapElement);
+        const focused = document.activeElement;
+        const focusedWarehouse = schematic.contains(focused) && focused.dataset.warehouse;
+        mapElement.classList.add('is-live');
+        if (focusedWarehouse) liveButtons.get(focusedWarehouse)?.focus({ preventScroll: true });
+        schematic.hidden = true;
+        find('[data-map-label]').hidden = true;
+      }
+    }));
   }
 
   const mapPane = find('[data-storage-pane="map"]');
